@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 
-const API_URL = "https://solitary-toad-9659pgw6wg95cx5p4-5000.app.github.dev";\n\n// Configure these with your Cloudinary account details.\nconst CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";\nconst CLOUDINARY_UPLOAD_PRESET = "YOUR_UNSIGNED_UPLOAD_PRESET";\n\nasync function uploadPetImage(file) {\n  if (!file) return "";\n  if (CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" || CLOUDINARY_UPLOAD_PRESET === "YOUR_UNSIGNED_UPLOAD_PRESET") {\n    throw new Error("Cloudinary is not configured yet. Set the cloud name and unsigned upload preset in src/App.jsx.");\n  }\n  const formData = new FormData();\n  formData.append("file", file);\n  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);\n  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: formData });\n  const result = await response.json();\n  if (!response.ok) throw new Error(result.error?.message || "Image upload failed");\n  return result.secure_url;\n}
+const API_URL = "https://solitary-toad-9659pgw6wg95cx5p4-5000.app.github.dev";\n\nasync function uploadPetImage(file, token) {\n  if (!file) return "";\n  const formData = new FormData();\n  formData.append("image", file);\n  const response = await fetch(`${API_URL}/upload`, {\n    method: "POST",\n    headers: { Authorization: `Bearer ${token}` },\n    body: formData\n  });\n  const result = await response.json();\n  if (!response.ok) throw new Error(result.message || "Image upload failed");\n  return result.imageUrl;\n}
 
 // Load Leaflet from its public CDN without adding a package dependency.
 function loadLeaflet() {
@@ -259,7 +259,7 @@ function App() {
             <LocationPicker onSelect={setFoundCoords} />
             <input name="contact" placeholder="Contact Number" required />
             <textarea name="description" placeholder="Describe the found pet" />
-            <input type="file" accept="image/*" />
+            <input type="file" name="image" accept="image/*" />
             <button type="submit">Submit Found Pet Report</button>
           </form>
         </section>
