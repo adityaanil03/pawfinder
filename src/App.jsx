@@ -43,7 +43,8 @@ function LocationPicker({ onSelect }) {
       map = L.map('pawfinder-map-' + pickerId).setView([12.9716, 77.5946], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19
+        maxZoom: 19,
+        referrerPolicy: 'strict-origin-when-cross-origin'
       }).addTo(map);
       map.on('click', (event) => {
         const { lat, lng } = event.latlng;
@@ -93,7 +94,8 @@ function ReportsMap({ reports }) {
       map = L.map(container).setView([12.9716, 77.5946], 11);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19
+        maxZoom: 19,
+        referrerPolicy: 'strict-origin-when-cross-origin'
       }).addTo(map);
       const locatedReports = reports.filter((report) =>
         typeof report.latitude === 'number' && typeof report.longitude === 'number'
