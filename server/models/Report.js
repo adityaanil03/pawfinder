@@ -20,6 +20,12 @@ const reportSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
+    latitude: {
+        type: Number
+    },
+    longitude: {
+        type: Number
+    },
     contact: {
         type: String,
         required: true,
