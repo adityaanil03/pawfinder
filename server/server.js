@@ -78,7 +78,7 @@ app.post("/login", async (req, res) => {
 // Create a pet report (requires authentication)
 app.post("/reports", authMiddleware, async (req, res) => {
     try {
-        const { status, pet, petType, location, contact, description, image } = req.body;
+        const { status, pet, petType, location, contact, description, image, latitude, longitude } = req.body;
 
         if (!["Lost", "Found"].includes(status) || !pet || !location || !contact) {
             return res.status(400).json({
@@ -94,6 +94,8 @@ app.post("/reports", authMiddleware, async (req, res) => {
             contact,
             description,
             image,
+            latitude,
+            longitude,
             owner: req.userId
         });
 
