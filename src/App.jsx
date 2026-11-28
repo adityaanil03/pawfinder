@@ -171,17 +171,21 @@ function App() {
     const form = event.target;
     const data = new FormData(form);
     const coordinates = status === 'Lost' ? lostCoords : foundCoords;
-    const payload = {
-      status,
-      pet: data.get("pet"),
-      petType: data.get("petType") || "",
-      location: data.get("location"),
-      contact: data.get("contact"),
-      description: data.get("description") || "",
-      latitude: coordinates?.latitude,
-      longitude: coordinates?.longitude
-    };
     try {
+      const imageFile = data.get("image");
+      const imageUrl = imageFile && imageFile.size ? await uploadPetImage(imageFile, token) : "";
+
+      const payload = {
+        status,
+        pet: data.get("pet"),
+        petType: data.get("petType") || "",
+        location: data.get("location"),
+        contact: data.get("contact"),
+        description: data.get("description") || "",
+        image: imageUrl,
+        latitude: coordinates?.latitude,
+        longitude: coordinates?.longitude
+      };
       const response = await fetch(`${API_URL}/reports`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
