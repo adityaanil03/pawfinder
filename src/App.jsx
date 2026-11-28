@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 
 const API_URL = "https://solitary-toad-9659pgw6wg95cx5p4-5000.app.github.dev";
@@ -8,26 +8,67 @@ function App() {
   const [showAuth, setShowAuth] = useState("login");
   const [user, setUser] = useState(null);
 
-  // Handle pet reports
-  const handleSubmit = (event, status) => {
+  // Load reports from the backend when the page opens
+  useEffect(() => {
+    const loadReports = async () => {
+      try {
+        const response = await fetch(`${API_URL}/reports`);
+        if (!response.ok) throw new Error("Unable to load reports");
+        const result = await response.json();
+        setReports(result);
+      } catch (error) {
+        console.error("Failed to load reports:", error);
+      }
+    };
+
+    loadReports();
+  }, []);
+
+  // Submit Lost/Found reports to MongoDB
+  const handleSubmit = async (event, status) => {
     event.preventDefault();
+
+    const token = localStorage.getItem("pawfinderToken");
+    if (!token) {
+      alert("Please log in before submitting a pet report.");
+      return;
+    }
 
     const form = event.target;
     const data = new FormData(form);
 
-    const newReport = {
-      id: Date.now(),
+    const payload = {
       status,
-      pet: data.get("pet") || data.get("petType"),
+      pet: data.get("pet"),
+      petType: data.get("petType") || "",
       location: data.get("location"),
       contact: data.get("contact"),
-      description: data.get("description")
+      description: data.get("description") || ""
     };
 
-    setReports((previous) => [newReport, ...previous]);
+    try {
+      const response = await fetch(`${API_URL}/reports`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
 
-    alert(status + " pet report submitted successfully! 🐾");
-    form.reset();
+      const result = await response.json();
+
+      if (!response.ok) {
+        alert(result.message || "Failed to submit report");
+        return;
+      }
+
+      setReports((previous) => [result.report, ...previous]);
+      alert(status + " pet report submitted successfully! 🐾");
+      form.reset();
+    } catch (error) {
+      alert("Cannot connect to server. Check your backend.");
+    }
   };
 
   // Handle Login and Registration
@@ -35,7 +76,6 @@ function App() {
     event.preventDefault();
 
     const formData = new FormData(event.target);
-
     const payload = {
       email: formData.get("email"),
       password: formData.get("password")
@@ -45,15 +85,12 @@ function App() {
       payload.name = formData.get("name");
     }
 
-    const endpoint =
-      showAuth === "register" ? "/register" : "/login";
+    const endpoint = showAuth === "register" ? "/register" : "/login";
 
     try {
       const response = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
 
@@ -70,14 +107,10 @@ function App() {
         setShowAuth("login");
       } else {
         localStorage.setItem("pawfinderToken", result.token);
-        setUser({
-          email: payload.email,
-          token: result.token
-        });
+        setUser({ email: payload.email, token: result.token });
       }
 
       event.target.reset();
-
     } catch (error) {
       alert("Cannot connect to server. Check your backend.");
     }
@@ -94,52 +127,26 @@ function App() {
         {user && <h2>Welcome, {user.email}!</h2>}
         {!user && (
           <section className="auth-section">
-          <h2>Welcome to PawFinder</h2>
-
-          <div className="actions">
-            <button onClick={() => setShowAuth("login")}>
-              Login
-            </button>
-
-            <button onClick={() => setShowAuth("register")}>
-              Register
-            </button>
-          </div>
-
-          <form onSubmit={handleAuth}>
-            {showAuth === "register" && (
-              <input
-                type="text"
-                name="name"
-                placeholder="Full Name"
-                required
-              />
-            )}
-
-            <input
-              type="email"
-              name="email"
-              placeholder="Email"
-              required
-            />
-
-            <input
-              type="password"
-              name="password"
-              placeholder="Password"
-              required
-            />
-
-            <button type="submit">
-              {showAuth === "login" ? "Login" : "Create Account"}
-            </button>
-          </form>
-        </section>)}
+            <h2>Welcome to PawFinder</h2>
+            <div className="actions">
+              <button onClick={() => setShowAuth("login")}>Login</button>
+              <button onClick={() => setShowAuth("register")}>Register</button>
+            </div>
+            <form onSubmit={handleAuth}>
+              {showAuth === "register" && (
+                <input type="text" name="name" placeholder="Full Name" required />
+              )}
+              <input type="email" name="email" placeholder="Email" required />
+              <input type="password" name="password" placeholder="Password" required />
+              <button type="submit">
+                {showAuth === "login" ? "Login" : "Create Account"}
+              </button>
+            </form>
+          </section>
+        )}
 
         <h2>Every Pet Deserves to Find Its Way Home</h2>
-        <p>
-          Report a missing pet or help reunite a lost pet with its family.
-        </p>
+        <p>Report a missing pet or help reunite a lost pet with its family.</p>
 
         <div className="actions">
           <a href="#lost">Report a Lost Pet</a>
@@ -148,7 +155,6 @@ function App() {
 
         <section id="lost">
           <h2>🐶 Report a Lost Pet</h2>
-
           <form onSubmit={(event) => handleSubmit(event, 'Lost')}>
             <input name="pet" placeholder="Pet Name" required />
             <input name="petType" placeholder="Pet Type" required />
@@ -162,7 +168,6 @@ function App() {
 
         <section id="found">
           <h2>🐱 Report a Found Pet</h2>
-
           <form onSubmit={(event) => handleSubmit(event, 'Found')}>
             <input name="pet" placeholder="Pet Type" required />
             <input name="location" placeholder="Found Location" required />
@@ -178,12 +183,14 @@ function App() {
             <p>No pet reports yet.</p>
           ) : (
             reports.map((report) => (
-              <div className="report-card" key={report.id}>
+              <div className="report-card" key={report._id || report.id}>
                 <h3>{report.status} Pet</h3>
                 <p><b>Name/Type:</b> {report.pet}</p>
+                {report.petType && <p><b>Pet Type:</b> {report.petType}</p>}
                 <p><b>Location:</b> {report.location}</p>
                 <p><b>Contact:</b> {report.contact}</p>
                 <p><b>Description:</b> {report.description}</p>
+                {report.owner?.name && <p><b>Reported by:</b> {report.owner.name}</p>}
               </div>
             ))
           )}
