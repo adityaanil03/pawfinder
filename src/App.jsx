@@ -78,6 +78,53 @@ function useIdForPicker() {
   return id;
 }
 
+
+
+// Map of saved reports with coordinate data.
+function ReportsMap({ reports }) {
+  const [mapError, setMapError] = useState('');
+  useEffect(() => {
+    let map;
+    let cancelled = false;
+    loadLeaflet().then((L) => {
+      if (cancelled) return;
+      const container = document.getElementById('pawfinder-reports-map');
+      if (!container) return;
+      map = L.map(container).setView([12.9716, 77.5946], 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+      const locatedReports = reports.filter((report) =>
+        typeof report.latitude === 'number' && typeof report.longitude === 'number'
+      );
+      locatedReports.forEach((report) => {
+        L.marker([report.latitude, report.longitude]).addTo(map)
+          .bindPopup(`<strong>${report.status} Pet</strong><br/>${String(report.pet || 'Pet')}<br/>${String(report.location || '')}`);
+      });
+      if (locatedReports.length === 1) {
+        map.setView([locatedReports[0].latitude, locatedReports[0].longitude], 14);
+      } else if (locatedReports.length > 1) {
+        map.fitBounds(locatedReports.map((report) => [report.latitude, report.longitude]), { padding: [25, 25] });
+      }
+    }).catch(() => setMapError('Map could not be loaded.'));
+    return () => {
+      cancelled = true;
+      if (map) map.remove();
+    };
+  }, [reports]);
+  const locatedCount = reports.filter((report) => typeof report.latitude === 'number' && typeof report.longitude === 'number').length;
+  return (
+    <section>
+      <h2>🐾 Pet Reports Map</h2>
+      <p>Markers show reports that include a selected map location.</p>
+      <div id="pawfinder-reports-map" style={{ height: 380, width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid #ccc' }} />
+      {mapError && <p role="alert">{mapError}</p>}
+      {locatedCount === 0 && <p>No reports with map locations yet.</p>}
+    </section>
+  );
+}
+
 function App() {
   const [reports, setReports] = useState([]);
   const [showAuth, setShowAuth] = useState("login");
