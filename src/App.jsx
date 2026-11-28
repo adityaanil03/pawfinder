@@ -100,7 +100,7 @@ function ReportsMap({ reports }) {
       );
       locatedReports.forEach((report) => {
         L.marker([report.latitude, report.longitude]).addTo(map)
-          .bindPopup(`<strong>${report.status} Pet</strong><br/>${String(report.pet || 'Pet')}<br/>${String(report.location || '')}`);
+          .bindPopup((() => { const popup = document.createElement('div'); const title = document.createElement('strong'); title.textContent = String(report.status || 'Report') + ' Pet'; popup.appendChild(title); popup.appendChild(document.createElement('br')); popup.appendChild(document.createTextNode(String(report.pet || 'Pet'))); popup.appendChild(document.createElement('br')); popup.appendChild(document.createTextNode(String(report.location || ''))); return popup; })());
       });
       if (locatedReports.length === 1) {
         map.setView([locatedReports[0].latitude, locatedReports[0].longitude], 14);
