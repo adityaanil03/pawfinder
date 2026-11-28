@@ -4,6 +4,8 @@ const cors = require("cors");
 const User = require("./models/User");
 const Report = require("./models/Report");
 const authMiddleware = require("./middleware/auth");
+const cloudinary = require("cloudinary").v2;
+const multer = require("multer");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
@@ -12,6 +14,34 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp|gif)$/.test(file.mimetype))
+});
+
+app.post("/upload", authMiddleware, upload.single("image"), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ message: "A valid image file is required (JPEG, PNG, WEBP or GIF)." });
+        const result = await new Promise((resolve, reject) => {
+            cloudinary.uploader.upload_stream({ folder: "pawfinder/pet-reports", resource_type: "image" }, (error, uploaded) => {
+                if (error) reject(error);
+                else resolve(uploaded);
+            }).end(req.file.buffer);
+        });
+        res.json({ imageUrl: result.secure_url });
+    } catch (error) {
+        console.error("Cloudinary upload error:", error.message);
+        res.status(500).json({ message: "Photo upload failed." });
+    }
+});
 
 // User registration
 app.post("/register", async (req, res) => {
