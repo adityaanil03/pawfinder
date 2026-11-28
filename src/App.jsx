@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 
-const API_URL = "https://solitary-toad-9659pgw6wg95cx5p4-5000.app.github.dev";
+const API_URL = "https://solitary-toad-9659pgw6wg95cx5p4-5000.app.github.dev";\n\n// Configure these with your Cloudinary account details.\nconst CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME";\nconst CLOUDINARY_UPLOAD_PRESET = "YOUR_UNSIGNED_UPLOAD_PRESET";\n\nasync function uploadPetImage(file) {\n  if (!file) return "";\n  if (CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" || CLOUDINARY_UPLOAD_PRESET === "YOUR_UNSIGNED_UPLOAD_PRESET") {\n    throw new Error("Cloudinary is not configured yet. Set the cloud name and unsigned upload preset in src/App.jsx.");\n  }\n  const formData = new FormData();\n  formData.append("file", file);\n  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);\n  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: formData });\n  const result = await response.json();\n  if (!response.ok) throw new Error(result.error?.message || "Image upload failed");\n  return result.secure_url;\n}
 
 // Load Leaflet from its public CDN without adding a package dependency.
 function loadLeaflet() {
@@ -247,7 +247,7 @@ function App() {
             <LocationPicker onSelect={setLostCoords} />
             <input name="contact" placeholder="Contact Number" required />
             <textarea name="description" placeholder="Description" />
-            <input type="file" accept="image/*" />
+            <input type="file" name="image" accept="image/*" />
             <button type="submit">Submit Lost Pet Report</button>
           </form>
         </section>
@@ -272,7 +272,7 @@ function App() {
               <p><b>Location:</b> {report.location}</p>
               <p><b>Contact:</b> {report.contact}</p>
               <p><b>Description:</b> {report.description}</p>
-              {report.owner?.name && <p><b>Reported by:</b> {report.owner.name}</p>}
+              {report.image && <img src={report.image} alt={`Photo of ${report.pet}`} style={{ maxWidth: "100%", width: 320, borderRadius: 10, objectFit: "cover" }} />}\n              {report.owner?.name && <p><b>Reported by:</b> {report.owner.name}</p>}
             </div>
           ))}
         </section>
