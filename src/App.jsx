@@ -202,7 +202,8 @@ function App() {
       if (status === 'Lost') setLostCoords(null);
       else setFoundCoords(null);
     } catch (error) {
-      alert("Cannot connect to server. Check your backend.");
+      console.error("Pet report upload/submission error:", error);
+      alert(`Pet report failed: ${error.message || "Unknown error"}`);
     }
   };
 
