@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 
-const API_URL = "https://vigilant-winner-xrpwjgxrxxw93px7r-5000.app.github.dev";
+const API_URL = "https://pawfinder-lapj.onrender.com";
 
 async function uploadPetImage(file, token) {
   if (!file) return "";
