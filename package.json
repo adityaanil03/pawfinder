@@ -12,7 +12,9 @@
   "dependencies": {
     "firebase": "^13.1.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "cloudinary": "^2.7.0",
+    "multer": "^2.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
