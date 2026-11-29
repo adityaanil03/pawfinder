@@ -310,109 +310,83 @@ function App() {
 
   return (
     <>
-      <header><h1>🐾 PawFinder</h1><p>Helping lost pets find their way home.</p></header>
-      <main>
-        {user && <h2>Welcome, {user.email}!</h2>}
-        {!user && <section className="auth-section">
-          <h2>Welcome to PawFinder</h2>
-          <div className="actions">
-            <button onClick={() => setShowAuth("login")}>Login</button>
-            <button onClick={() => setShowAuth("register")}>Register</button>
-          </div>
-          <form onSubmit={handleAuth}>
-            {showAuth === "register" && <input type="text" name="name" placeholder="Full Name" required />}
-            <input type="email" name="email" placeholder="Email" required />
-            <input type="password" name="password" placeholder="Password" required />
-            <button type="submit">{showAuth === "login" ? "Login" : "Create Account"}</button>
-          </form>
-        </section>}
-        <h2>Every Pet Deserves to Find Its Way Home</h2>
-        <p>Report a missing pet or help reunite a lost pet with its family.</p>
-        <div className="actions"><a href="#lost">Report a Lost Pet</a><a href="#found">I Found a Pet</a></div>
-        <section id="lost">
-          <h2>🐶 Report a Lost Pet</h2>
-          <form onSubmit={(event) => handleSubmit(event, 'Lost')}>
-            <input name="pet" placeholder="Pet Name" required />
-            <input name="petType" placeholder="Pet Type" required />
-            <input name="location" placeholder="Last Seen Location (area/address)" required />
-            <LocationPicker onSelect={setLostCoords} />
-            <input name="contact" placeholder="Contact Number" required />
-            <textarea name="description" placeholder="Description" />
-            <input type="file" name="image" accept="image/*" />
-            <button type="submit">Submit Lost Pet Report</button>
-          </form>
-        </section>
-        <section id="found">
-          <h2>🐱 Report a Found Pet</h2>
-          <form onSubmit={(event) => handleSubmit(event, 'Found')}>
-            <input name="pet" placeholder="Pet Type" required />
-            <input name="location" placeholder="Found Location (area/address)" required />
-            <LocationPicker onSelect={setFoundCoords} />
-            <input name="contact" placeholder="Contact Number" required />
-            <textarea name="description" placeholder="Describe the found pet" />
-            <input type="file" name="image" accept="image/*" />
-            <button type="submit">Submit Found Pet Report</button>
-          </form>
-        </section>
-
-        <section id="adoption">
-          <h2>🐾 Give a Pet a Loving Home</h2>
-          <p>Post pets looking for a home or apply to adopt one.</p>
-          <form onSubmit={handleAdoptionSubmit}>
-            <input name="petName" placeholder="Pet Name" required />
-            <input name="petType" placeholder="Pet Type (dog, cat, etc.)" required />
-            <input name="breed" placeholder="Breed (optional)" />
-            <input name="age" placeholder="Age (optional)" />
-            <input name="location" placeholder="Location" required />
-            <input name="contact" placeholder="Contact Number" required />
-            <textarea name="description" placeholder="Pet details and temperament" required />
-            <input type="file" name="image" accept="image/*" />
-            <button type="submit">Post for Adoption</button>
-          </form>
-        </section>
-        <section>
-          <h2>🐶 Pets Available for Adoption</h2>
-          {adoptions.length === 0 ? <p>No adoption listings yet.</p> : adoptions.map(listing => (
-            <div className="report-card" key={listing._id} style={{ border: "1px solid #ddd", borderRadius: 12, padding: 20, margin: "20px 0" }}>
-              <h3>{listing.petName}</h3>
-              <p><b>Type:</b> {listing.petType} {listing.breed && `— ${listing.breed}`}</p>
-              {listing.age && <p><b>Age:</b> {listing.age}</p>}
-              <p><b>Location:</b> {listing.location}</p>
-              <p><b>Contact:</b> {listing.contact}</p>
-              <p>{listing.description}</p>
-              {listing.image && <img src={listing.image} alt={listing.petName} style={{ maxWidth: "100%", width: 320, borderRadius: 10, objectFit: "cover" }} />}
-              <p><b>Status:</b> {listing.status}</p>
-              <p><b>Posted by:</b> {listing.owner?.name || "User"}</p>
-              {listing.status === "Available" && <button type="button" onClick={() => applyToAdopt(listing._id)}>Apply to Adopt</button>}
-              {user && listing.owner?._id === JSON.parse(atob(user.token.split(".")[1])).id && <button type="button" onClick={() => deleteAdoption(listing._id)}>Delete Listing</button>}
-              {user && listing.owner?._id === JSON.parse(atob(user.token.split(".")[1])).id && listing.applications?.length > 0 && <div style={{ marginTop: 15 }}>
-                <h4>Applications</h4>
-                {listing.applications.map(application => <div key={application._id} style={{ padding: 10, borderTop: "1px solid #eee" }}>
-                  <p><b>{application.applicant?.name || "Applicant"}</b>: {application.message || "No message"} — {application.status}</p>
-                  {listing.status === "Available" && application.status === "Pending" && <><button type="button" onClick={() => manageApplication(listing._id, application._id, "Accepted")}>Accept</button> <button type="button" onClick={() => manageApplication(listing._id, application._id, "Rejected")}>Reject</button></>}
-                </div>)}
-              </div>}
-            </div>
-          ))}
-        </section>
-
-        <section>
-          {reports.length === 0 ? <p>No pet reports yet.</p> : reports.map((report) => (
-            <div className="report-card" key={report._id || report.id}>
-              <h3>{report.status} Pet</h3>
-              <p><b>Name/Type:</b> {report.pet}</p>
-              {report.petType && <p><b>Pet Type:</b> {report.petType}</p>}
-              <p><b>Location:</b> {report.location}</p>
-              <p><b>Contact:</b> {report.contact}</p>
-              <p><b>Description:</b> {report.description}</p>
-              {report.image && <img src={report.image} alt={`Photo of ${report.pet}`} style={{ maxWidth: "100%", width: 320, borderRadius: 10, objectFit: "cover" }} />}\n              {report.owner?.name && <p><b>Reported by:</b> {report.owner.name}</p>}
-            </div>
-          ))}
-        </section>
-      </main>
-      <footer>© 2026 PawFinder. Made with ❤️ for pets.</footer>
+      {!user ? (
+        <div className="auth-page">
+          <div className="auth-brand"><div className="auth-paw">🐾</div><h1>PawFinder</h1><p>Helping lost pets find their way home.</p></div>
+          <section className="auth-card">
+            <h2>{showAuth === "login" ? "Welcome back!" : "Create your account"}</h2>
+            <p>{showAuth === "login" ? "Sign in to continue helping pets." : "Join PawFinder and make a difference."}</p>
+            <form onSubmit={handleAuth}>
+              {showAuth === "register" && <input type="text" name="name" placeholder="Full Name" required />}
+              <input type="email" name="email" placeholder="Email address" required />
+              <input type="password" name="password" placeholder="Password" required />
+              <button type="submit">{showAuth === "login" ? "Login" : "Create Account"}</button>
+            </form>
+            <p className="auth-switch">{showAuth === "login" ? "Don't have an account?" : "Already have an account?"} <button type="button" className="text-button" onClick={() => setShowAuth(showAuth === "login" ? "register" : "login")}>{showAuth === "login" ? "Register" : "Login"}</button></p>
+          </section>
+          <p className="auth-footer">Every pet deserves to find its way home. ❤️</p>
+        </div>
+      ) : (
+        <>
+          <header><h1>🐾 PawFinder</h1><p>Helping lost pets find their way home.</p><button type="button" onClick={() => {localStorage.removeItem("pawfinderToken");setUser(null);setShowAuth("login");}}>Logout</button></header>
+          <main>
+            <h2>Welcome, {user.email}!</h2>
+            <h2>Every Pet Deserves to Find Its Way Home</h2>
+            <p>Report a missing pet or help reunite a lost pet with its family.</p>
+            <div className="actions"><a href="#lost">Report a Lost Pet</a><a href="#found">I Found a Pet</a><a href="#adoption">Adoption</a></div>
+            <section id="lost">
+              <h2>🐶 Report a Lost Pet</h2>
+              <form onSubmit={(event) => handleSubmit(event, 'Lost')}>
+                <input name="pet" placeholder="Pet Name" required /><input name="petType" placeholder="Pet Type" required />
+                <input name="location" placeholder="Last Seen Location (area/address)" required /><LocationPicker onSelect={setLostCoords} />
+                <input name="contact" placeholder="Contact Number" required /><textarea name="description" placeholder="Description" />
+                <input type="file" name="image" accept="image/*" /><button type="submit">Submit Lost Pet Report</button>
+              </form>
+            </section>
+            <section id="found">
+              <h2>🐱 Report a Found Pet</h2>
+              <form onSubmit={(event) => handleSubmit(event, 'Found')}>
+                <input name="pet" placeholder="Pet Type" required /><input name="location" placeholder="Found Location (area/address)" required />
+                <LocationPicker onSelect={setFoundCoords} /><input name="contact" placeholder="Contact Number" required />
+                <textarea name="description" placeholder="Describe the found pet" /><input type="file" name="image" accept="image/*" />
+                <button type="submit">Submit Found Pet Report</button>
+              </form>
+            </section>
+            <section id="adoption"><h2>🐾 Give a Pet a Loving Home</h2><p>Post pets looking for a home or apply to adopt one.</p>
+              <form onSubmit={handleAdoptionSubmit}>
+                <input name="petName" placeholder="Pet Name" required /><input name="petType" placeholder="Pet Type (dog, cat, etc.)" required />
+                <input name="breed" placeholder="Breed (optional)" /><input name="age" placeholder="Age (optional)" /><input name="location" placeholder="Location" required />
+                <input name="contact" placeholder="Contact Number" required /><textarea name="description" placeholder="Pet details and temperament" required />
+                <input type="file" name="image" accept="image/*" /><button type="submit">Post for Adoption</button>
+              </form>
+            </section>
+            <section><h2>🐶 Pets Available for Adoption</h2>
+              {adoptions.length === 0 ? <p>No adoption listings yet.</p> : adoptions.map(listing => (
+                <div className="report-card" key={listing._id}>
+                  <h3>{listing.petName}</h3><p><b>Type:</b> {listing.petType} {listing.breed && `— ${listing.breed}`}</p>{listing.age && <p><b>Age:</b> {listing.age}</p>}
+                  <p><b>Location:</b> {listing.location}</p><p><b>Contact:</b> {listing.contact}</p><p>{listing.description}</p>
+                  {listing.image && <img src={listing.image} alt={listing.petName} style={{maxWidth:"100%",width:320,borderRadius:10,objectFit:"cover"}} />}
+                  <p><b>Status:</b> {listing.status}</p><p><b>Posted by:</b> {listing.owner?.name || "User"}</p>
+                  {listing.status === "Available" && <button type="button" onClick={() => applyToAdopt(listing._id)}>Apply to Adopt</button>}
+                  {listing.owner?._id === JSON.parse(atob(user.token.split(".")[1])).id && <button type="button" onClick={() => deleteAdoption(listing._id)}>Delete Listing</button>}
+                  {listing.owner?._id === JSON.parse(atob(user.token.split(".")[1])).id && listing.applications?.length > 0 && <div style={{marginTop:15}}><h4>Applications</h4>
+                    {listing.applications.map(application => <div key={application._id} style={{padding:10,borderTop:"1px solid #eee"}}><p><b>{application.applicant?.name || "Applicant"}</b>: {application.message || "No message"} — {application.status}</p>
+                      {listing.status === "Available" && application.status === "Pending" && <><button type="button" onClick={() => manageApplication(listing._id,application._id,"Accepted")}>Accept</button> <button type="button" onClick={() => manageApplication(listing._id,application._id,"Rejected")}>Reject</button></>}</div>)}
+                  </div>}
+                </div>
+              ))}
+            </section>
+            <section><h2>🐾 Lost and Found Reports</h2>{reports.length === 0 ? <p>No pet reports yet.</p> : reports.map(report => (
+              <div className="report-card" key={report._id || report.id}><h3>{report.status} Pet</h3><p><b>Name/Type:</b> {report.pet}</p>{report.petType && <p><b>Pet Type:</b> {report.petType}</p>}
+                <p><b>Location:</b> {report.location}</p><p><b>Contact:</b> {report.contact}</p><p><b>Description:</b> {report.description}</p>
+                {report.image && <img src={report.image} alt={`Photo of ${report.pet}`} style={{maxWidth:"100%",width:320,borderRadius:10,objectFit:"cover"}} />}{report.owner?.name && <p><b>Reported by:</b> {report.owner.name}</p>}
+              </div>))}
+            </section>
+          </main><footer>© 2026 PawFinder. Made with ❤️ for pets.</footer>
+        </>
+      )}
     </>
-  );
+  );;
 }
 
 export default App;
