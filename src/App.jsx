@@ -328,7 +328,7 @@ function App() {
         </div>
       ) : (
         <>
-          <header><h1>🐾 PawFinder</h1><p>Helping lost pets find their way home.</p><button type="button" onClick={() => {localStorage.removeItem("pawfinderToken");setUser(null);setShowAuth("login");}}>Logout</button></header>
+          <header className="main-header"><div><h1>🐾 PawFinder</h1><p>Helping lost pets find their way home.</p></div><nav className="main-nav"><a href="#lost">Lost Pets</a><a href="#found">Found Pets</a><a href="#adoption">Adoption</a><a href="#reports">Reports</a><button type="button" onClick={() => {localStorage.removeItem("pawfinderToken");setUser(null);setShowAuth("login");}}>Logout</button></nav></header>
           <main>
             <h2>Welcome, {user.email}!</h2>
             <h2>Every Pet Deserves to Find Its Way Home</h2>
@@ -376,7 +376,7 @@ function App() {
                 </div>
               ))}
             </section>
-            <section><h2>🐾 Lost and Found Reports</h2>{reports.length === 0 ? <p>No pet reports yet.</p> : reports.map(report => (
+            <section id="reports"><h2>🐾 Lost and Found Reports</h2>{reports.length === 0 ? <p>No pet reports yet.</p> : reports.map(report => (
               <div className="report-card" key={report._id || report.id}><h3>{report.status} Pet</h3><p><b>Name/Type:</b> {report.pet}</p>{report.petType && <p><b>Pet Type:</b> {report.petType}</p>}
                 <p><b>Location:</b> {report.location}</p><p><b>Contact:</b> {report.contact}</p><p><b>Description:</b> {report.description}</p>
                 {report.image && <img src={report.image} alt={`Photo of ${report.pet}`} style={{maxWidth:"100%",width:320,borderRadius:10,objectFit:"cover"}} />}{report.owner?.name && <p><b>Reported by:</b> {report.owner.name}</p>}
