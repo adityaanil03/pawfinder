@@ -162,6 +162,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [lostCoords, setLostCoords] = useState(null);
   const [foundCoords, setFoundCoords] = useState(null);
+  const [adoptions, setAdoptions] = useState([]);
 
   useEffect(() => {
     const loadReports = async () => {
@@ -174,6 +175,7 @@ function App() {
       }
     };
     loadReports();
+    fetch(`${API_URL}/adoptions`).then(r => r.ok ? r.json() : []).then(setAdoptions).catch(console.error);
   }, []);
 
   const handleSubmit = async (event, status) => {
@@ -220,6 +222,61 @@ function App() {
       console.error("Pet report upload/submission error:", error);
       alert(`Pet report failed: ${error.message || "Unknown error"}`);
     }
+  };
+
+
+  const handleAdoptionSubmit = async (event) => {
+    event.preventDefault();
+    const token = localStorage.getItem("pawfinderToken");
+    if (!token) return alert("Please log in to post a pet for adoption.");
+    const form = event.target;
+    const data = new FormData(form);
+    try {
+      const file = data.get("image");
+      const image = file && file.size ? await uploadPetImage(file, token) : "";
+      const payload = { petName: data.get("petName"), petType: data.get("petType"), breed: data.get("breed"), age: data.get("age"), description: data.get("description"), location: data.get("location"), contact: data.get("contact"), image };
+      const response = await fetch(`${API_URL}/adoptions`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
+      const result = await response.json();
+      if (!response.ok) return alert(result.message || "Failed to post listing");
+      setAdoptions(previous => [result.listing, ...previous]);
+      form.reset();
+      alert("Pet listed for adoption!");
+    } catch (error) { alert(error.message || "Failed to post adoption listing"); }
+  };
+
+  const applyToAdopt = async (listingId) => {
+    const token = localStorage.getItem("pawfinderToken");
+    if (!token) return alert("Please log in to apply.");
+    const message = window.prompt("Write a short message for the pet owner (optional):") || "";
+    try {
+      const response = await fetch(`${API_URL}/adoptions/${listingId}/apply`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ message }) });
+      const result = await response.json();
+      if (!response.ok) return alert(result.message || "Application failed");
+      const refreshed = await fetch(`${API_URL}/adoptions`).then(r => r.json());
+      setAdoptions(refreshed);
+      alert(result.message);
+    } catch { alert("Could not submit application."); }
+  };
+
+  const manageApplication = async (listingId, applicationId, status) => {
+    const token = localStorage.getItem("pawfinderToken");
+    try {
+      const response = await fetch(`${API_URL}/adoptions/${listingId}/applications/${applicationId}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ status }) });
+      const result = await response.json();
+      if (!response.ok) return alert(result.message || "Could not update application");
+      setAdoptions(previous => previous.map(item => item._id === listingId ? result.listing : item));
+    } catch { alert("Could not update application."); }
+  };
+
+  const deleteAdoption = async (listingId) => {
+    if (!window.confirm("Delete this adoption listing?")) return;
+    const token = localStorage.getItem("pawfinderToken");
+    try {
+      const response = await fetch(`${API_URL}/adoptions/${listingId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+      const result = await response.json();
+      if (!response.ok) return alert(result.message || "Delete failed");
+      setAdoptions(previous => previous.filter(item => item._id !== listingId));
+    } catch { alert("Could not delete listing."); }
   };
 
   const handleAuth = async (event) => {
@@ -297,6 +354,48 @@ function App() {
             <button type="submit">Submit Found Pet Report</button>
           </form>
         </section>
+
+        <section id="adoption">
+          <h2>🐾 Give a Pet a Loving Home</h2>
+          <p>Post pets looking for a home or apply to adopt one.</p>
+          <form onSubmit={handleAdoptionSubmit}>
+            <input name="petName" placeholder="Pet Name" required />
+            <input name="petType" placeholder="Pet Type (dog, cat, etc.)" required />
+            <input name="breed" placeholder="Breed (optional)" />
+            <input name="age" placeholder="Age (optional)" />
+            <input name="location" placeholder="Location" required />
+            <input name="contact" placeholder="Contact Number" required />
+            <textarea name="description" placeholder="Pet details and temperament" required />
+            <input type="file" name="image" accept="image/*" />
+            <button type="submit">Post for Adoption</button>
+          </form>
+        </section>
+        <section>
+          <h2>🐶 Pets Available for Adoption</h2>
+          {adoptions.length === 0 ? <p>No adoption listings yet.</p> : adoptions.map(listing => (
+            <div className="report-card" key={listing._id} style={{ border: "1px solid #ddd", borderRadius: 12, padding: 20, margin: "20px 0" }}>
+              <h3>{listing.petName}</h3>
+              <p><b>Type:</b> {listing.petType} {listing.breed && `— ${listing.breed}`}</p>
+              {listing.age && <p><b>Age:</b> {listing.age}</p>}
+              <p><b>Location:</b> {listing.location}</p>
+              <p><b>Contact:</b> {listing.contact}</p>
+              <p>{listing.description}</p>
+              {listing.image && <img src={listing.image} alt={listing.petName} style={{ maxWidth: "100%", width: 320, borderRadius: 10, objectFit: "cover" }} />}
+              <p><b>Status:</b> {listing.status}</p>
+              <p><b>Posted by:</b> {listing.owner?.name || "User"}</p>
+              {listing.status === "Available" && <button type="button" onClick={() => applyToAdopt(listing._id)}>Apply to Adopt</button>}
+              {user && listing.owner?._id === JSON.parse(atob(user.token.split(".")[1])).id && <button type="button" onClick={() => deleteAdoption(listing._id)}>Delete Listing</button>}
+              {user && listing.owner?._id === JSON.parse(atob(user.token.split(".")[1])).id && listing.applications?.length > 0 && <div style={{ marginTop: 15 }}>
+                <h4>Applications</h4>
+                {listing.applications.map(application => <div key={application._id} style={{ padding: 10, borderTop: "1px solid #eee" }}>
+                  <p><b>{application.applicant?.name || "Applicant"}</b>: {application.message || "No message"} — {application.status}</p>
+                  {listing.status === "Available" && application.status === "Pending" && <><button type="button" onClick={() => manageApplication(listing._id, application._id, "Accepted")}>Accept</button> <button type="button" onClick={() => manageApplication(listing._id, application._id, "Rejected")}>Reject</button></>}
+                </div>)}
+              </div>}
+            </div>
+          ))}
+        </section>
+
         <section>
           {reports.length === 0 ? <p>No pet reports yet.</p> : reports.map((report) => (
             <div className="report-card" key={report._id || report.id}>
