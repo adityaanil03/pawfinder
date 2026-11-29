@@ -1,16 +1,52 @@
-# React + Vite
+# PawFinder 🐾
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**PawFinder** is a web application that helps people report lost and found pets and share pets available for adoption.
 
-Currently, two official plugins are available:
+## 🌐 Live Demo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Website:** https://pawfinder-kohl.vercel.app/
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- User registration and login
+- Submit lost-pet and found-pet reports
+- Browse pet reports
+- Upload pet images
+- Create adoption listings
+- Apply to adopt pets and manage applications
 
-## Expanding the ESLint configuration
+## 🛠️ Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Frontend:** React, Vite, JavaScript, HTML, CSS
+- **Backend:** Node.js, Express.js, REST API
+- **Database:** MongoDB with Mongoose
+- **Authentication:** JWT and bcrypt
+- **Image Uploads:** ImageKit
+- **Deployment:** Vercel (frontend), Render (backend)
+
+## 🏗️ Architecture
+
+The React frontend communicates with the Node.js/Express REST API. The backend handles authentication, pet reports and adoption-related requests, stores application data in MongoDB, and uses ImageKit for image uploads.
+
+## 🚀 Visit the Project
+
+Open the live application:
+
+https://pawfinder-kohl.vercel.app/
+
+## 👨‍💻 Development
+
+To run the frontend locally, clone the repository and install its dependencies:
+
+```bash
+git clone https://github.com/adityaanil03/pawfinder.git
+cd pawfinder
+npm install
+npm run dev
+```
+
+Backend setup is located in the `server` directory. Configure the required environment variables before starting the server.
+
+---
+
+Made with ❤️ to help pets find their way home.
