@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const User = require("./models/User");
 const Report = require("./models/Report");
+const Adoption = require("./models/Adoption");
 const authMiddleware = require("./middleware/auth");
 const ImageKit = require("imagekit");
 const multer = require("multer");
@@ -150,6 +151,79 @@ app.get("/reports", async (req, res) => {
         res.json(reports);
     } catch (error) {
         res.status(500).json({ message: "Failed to retrieve reports" });
+    }
+});
+
+
+// Adoption listings and applications
+app.get("/adoptions", async (req, res) => {
+    try {
+        const listings = await Adoption.find().populate("owner", "name").populate("applications.applicant", "name").sort({ createdAt: -1 });
+        res.json(listings);
+    } catch (error) {
+        res.status(500).json({ message: "Failed to retrieve adoption listings" });
+    }
+});
+
+app.post("/adoptions", authMiddleware, async (req, res) => {
+    try {
+        const { petName, petType, breed, age, description, location, contact, image } = req.body;
+        if (!petName || !petType || !description || !location || !contact) {
+            return res.status(400).json({ message: "Pet name, type, description, location and contact are required" });
+        }
+        const listing = await Adoption.create({ petName, petType, breed, age, description, location, contact, image, owner: req.userId });
+        await listing.populate("owner", "name");
+        res.status(201).json({ message: "Adoption listing created", listing });
+    } catch (error) {
+        res.status(500).json({ message: "Failed to create adoption listing" });
+    }
+});
+
+app.post("/adoptions/:id/apply", authMiddleware, async (req, res) => {
+    try {
+        const listing = await Adoption.findById(req.params.id);
+        if (!listing) return res.status(404).json({ message: "Listing not found" });
+        if (listing.status !== "Available") return res.status(400).json({ message: "This pet is no longer available" });
+        if (listing.owner.toString() === req.userId) return res.status(400).json({ message: "You cannot apply to adopt your own listing" });
+        if (listing.applications.some(a => a.applicant.toString() === req.userId)) return res.status(400).json({ message: "You have already applied" });
+        listing.applications.push({ applicant: req.userId, message: req.body.message || "" });
+        await listing.save();
+        res.status(201).json({ message: "Adoption application submitted" });
+    } catch (error) {
+        res.status(500).json({ message: "Failed to submit application" });
+    }
+});
+
+app.patch("/adoptions/:id/applications/:applicationId", authMiddleware, async (req, res) => {
+    try {
+        const listing = await Adoption.findById(req.params.id);
+        if (!listing) return res.status(404).json({ message: "Listing not found" });
+        if (listing.owner.toString() !== req.userId) return res.status(403).json({ message: "Only the listing owner can manage applications" });
+        const application = listing.applications.id(req.params.applicationId);
+        if (!application) return res.status(404).json({ message: "Application not found" });
+        if (!["Accepted", "Rejected"].includes(req.body.status)) return res.status(400).json({ message: "Status must be Accepted or Rejected" });
+        application.status = req.body.status;
+        if (req.body.status === "Accepted") {
+            listing.status = "Adopted";
+            listing.applications.forEach(a => { if (a._id.toString() !== application._id.toString() && a.status === "Pending") a.status = "Rejected"; });
+        }
+        await listing.save();
+        await listing.populate("owner", "name").populate("applications.applicant", "name");
+        res.json({ message: "Application updated", listing });
+    } catch (error) {
+        res.status(500).json({ message: "Failed to update application" });
+    }
+});
+
+app.delete("/adoptions/:id", authMiddleware, async (req, res) => {
+    try {
+        const listing = await Adoption.findById(req.params.id);
+        if (!listing) return res.status(404).json({ message: "Listing not found" });
+        if (listing.owner.toString() !== req.userId) return res.status(403).json({ message: "Only the listing owner can delete this listing" });
+        await listing.deleteOne();
+        res.json({ message: "Adoption listing deleted" });
+    } catch (error) {
+        res.status(500).json({ message: "Failed to delete adoption listing" });
     }
 });
 
