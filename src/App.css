@@ -140,3 +140,27 @@ footer {
 .text-button:hover { background: transparent; text-decoration: underline; transform: none; }
 .auth-footer { margin-top: 20px; color: #65766b; font-size: 14px; text-align: center; z-index: 1; }
 @media (max-width: 600px) { .auth-card { padding: 24px 20px; } .auth-page:before { left: -15%; top: 5%; } .auth-page:after { right: -15%; bottom: 5%; } }
+
+/* Main PawFinder page improvements */
+body:has(main) { background: #f4f7f3; }
+header { position: relative; padding: 28px 18px; }
+header h1 { letter-spacing: -.5px; }
+header button { background: #fff !important; color: #245c46 !important; margin-top: 12px; }
+main { max-width: 1120px; }
+main > h2:first-child { margin-top: 8px; font-size: 26px; }
+main > p { color: #627568; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.actions a { margin: 0; }
+section[id] { scroll-margin-top: 20px; }
+section h2 { margin-bottom: 14px; }
+.report-card { display: inline-block; vertical-align: top; width: min(100%, 420px); margin: 12px; padding: 20px; background: #fff; box-shadow: 0 5px 16px rgba(35,60,45,.07); }
+.report-card h3 { color: #245c46; margin-bottom: 8px; }
+.report-card p { margin: 5px 0; overflow-wrap: anywhere; }
+.report-card img { display: block; margin: 12px auto; }
+section form button { width: 100%; }
+input[type=file] { padding: 10px; }
+@media (max-width: 700px) {
+  .report-card { display: block; width: 100%; margin: 12px 0; }
+  main > h2:first-child { font-size: 22px; }
+  header { padding: 22px 12px; }
+}
