@@ -4,7 +4,7 @@ const cors = require("cors");
 const User = require("./models/User");
 const Report = require("./models/Report");
 const authMiddleware = require("./middleware/auth");
-const cloudinary = require("cloudinary").v2;
+const ImageKit = require("imagekit");
 const multer = require("multer");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -15,10 +15,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
+const imagekit = new ImageKit({
+    publicKey: process.env.IMAGEKIT_PUBLIC_KEY,
+    privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
+    urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT
 });
 
 const upload = multer({
@@ -29,16 +29,20 @@ const upload = multer({
 
 app.post("/upload", authMiddleware, upload.single("image"), async (req, res) => {
     try {
-        if (!req.file) return res.status(400).json({ message: "A valid image file is required (JPEG, PNG, WEBP or GIF)." });
-        const result = await new Promise((resolve, reject) => {
-            cloudinary.uploader.upload_stream({ folder: "pawfinder/pet-reports", resource_type: "image" }, (error, uploaded) => {
-                if (error) reject(error);
-                else resolve(uploaded);
-            }).end(req.file.buffer);
+        if (!req.file) {
+            return res.status(400).json({ message: "Image is required." });
+        }
+
+        const result = await imagekit.upload({
+            file: req.file.buffer.toString("base64"),
+            fileName: `pet-${Date.now()}`,
+            folder: "/pawfinder/pet-reports"
         });
-        res.json({ imageUrl: result.secure_url });
+
+        res.json({ imageUrl: result.url });
+
     } catch (error) {
-        console.error("Cloudinary upload error:", error.message);
+        console.error("ImageKit upload error:", error.message);
         res.status(500).json({ message: "Photo upload failed." });
     }
 });

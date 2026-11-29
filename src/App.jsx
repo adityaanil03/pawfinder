@@ -1,21 +1,36 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 
-const API_URL = "https://solitary-toad-9659pgw6wg95cx5p4-5000.app.github.dev";
+const API_URL = "https://vigilant-winner-xrpwjgxrxxw93px7r-5000.app.github.dev";
 
 async function uploadPetImage(file, token) {
   if (!file) return "";
+
   const formData = new FormData();
   formData.append("image", file);
+
   const response = await fetch(`${API_URL}/upload`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: formData
   });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.message || "Image upload failed");
+
+  const text = await response.text();
+
+  let result;
+  try {
+    result = JSON.parse(text);
+  } catch {
+    throw new Error(`Server returned non-JSON: ${text.slice(0, 200)}`);
+  }
+
+  if (!response.ok) {
+    throw new Error(result.message || "Image upload failed");
+  }
+
   return result.imageUrl;
 }
+ 
 
 // Load Leaflet from its public CDN without adding a package dependency.
 function loadLeaflet() {
