@@ -121,15 +121,22 @@ footer {
 }
 
 /* Separate login/register page */
-.auth-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 16px; background: linear-gradient(135deg,#edf5ee,#f8faf7); }
-.auth-brand { text-align: center; margin-bottom: 22px; color: #245c46; }
-.auth-paw { font-size: 48px; }
-.auth-brand h1 { font-size: 34px; }
-.auth-card { width: 100%; max-width: 440px; margin: 0; padding: 30px; }
-.auth-card h2 { margin-bottom: 6px; }
+.auth-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 36px 16px; background: radial-gradient(circle at 15% 20%,#d7eadb 0,transparent 32%), radial-gradient(circle at 85% 80%,#d9e8d8 0,transparent 30%), linear-gradient(135deg,#f4f8f2,#eaf2e9); }
+.auth-page:before, .auth-page:after { content: "🐾"; position: absolute; font-size: 110px; opacity: .08; transform: rotate(-20deg); pointer-events: none; }
+.auth-page:before { left: 8%; top: 12%; }
+.auth-page:after { right: 8%; bottom: 12%; transform: rotate(20deg); }
+.auth-brand { text-align: center; margin-bottom: 22px; color: #245c46; z-index: 1; }
+.auth-paw { display: inline-flex; width: 76px; height: 76px; align-items: center; justify-content: center; font-size: 42px; background: #fff; border-radius: 24px; box-shadow: 0 8px 25px rgba(36,92,70,.12); margin-bottom: 10px; }
+.auth-brand h1 { font-size: 36px; letter-spacing: -1px; }
+.auth-brand p { color: #5d7565; }
+.auth-card { width: 100%; max-width: 440px; margin: 0; padding: 32px; border: 1px solid rgba(255,255,255,.8); border-radius: 20px; background: rgba(255,255,255,.92); box-shadow: 0 18px 55px rgba(36,92,70,.12); z-index: 1; }
+.auth-card h2 { margin-bottom: 6px; color: #245c46; }
 .auth-card > p { color: #64756a; }
 .auth-card form { margin-top: 22px; }
+.auth-card form input { background: #f8faf7; padding: 15px; }
+.auth-card form button { padding: 14px; border-radius: 10px; }
 .auth-switch { text-align: center; margin-top: 22px; font-size: 14px; }
 .text-button { background: transparent; color: #347858; padding: 0; margin: 0; border: 0; box-shadow: none; font-weight: 700; cursor: pointer; }
 .text-button:hover { background: transparent; text-decoration: underline; transform: none; }
-.auth-footer { margin-top: 20px; color: #65766b; font-size: 14px; text-align: center; }
+.auth-footer { margin-top: 20px; color: #65766b; font-size: 14px; text-align: center; z-index: 1; }
+@media (max-width: 600px) { .auth-card { padding: 24px 20px; } .auth-page:before { left: -15%; top: 5%; } .auth-page:after { right: -15%; bottom: 5%; } }
