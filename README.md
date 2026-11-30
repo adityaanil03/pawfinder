@@ -1,12 +1,12 @@
-# PawFinder 🐾
+# PawFinder 
 
 **PawFinder** is a web application that helps people report lost and found pets and share pets available for adoption.
 
-## 🌐 Live Demo
+## Live Demo
 
 **Website:** https://pawfinder-kohl.vercel.app/
 
-## ✨ Features
+## Features
 
 - User registration and login
 - Submit lost-pet and found-pet reports
@@ -15,7 +15,7 @@
 - Create adoption listings
 - Apply to adopt pets and manage applications
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 - **Frontend:** React, Vite, JavaScript, HTML, CSS
 - **Backend:** Node.js, Express.js, REST API
@@ -24,17 +24,17 @@
 - **Image Uploads:** ImageKit
 - **Deployment:** Vercel (frontend), Render (backend)
 
-## 🏗️ Architecture
+##  Architecture
 
 The React frontend communicates with the Node.js/Express REST API. The backend handles authentication, pet reports and adoption-related requests, stores application data in MongoDB, and uses ImageKit for image uploads.
 
-## 🚀 Visit the Project
+## Visit the Project
 
 Open the live application:
 
 https://pawfinder-kohl.vercel.app/
 
-## 👨‍💻 Development
+## Development
 
 To run the frontend locally, clone the repository and install its dependencies:
 
@@ -49,4 +49,4 @@ Backend setup is located in the `server` directory. Configure the required envir
 
 ---
 
-Made with ❤️ to help pets find their way home.
+Made with intention to help pets find their way home.
