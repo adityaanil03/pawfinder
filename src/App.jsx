@@ -70,9 +70,8 @@ function LocationPicker({ onSelect }) {
     loadLeaflet().then((L) => {
       if (cancelled) return;
       map = L.map('pawfinder-map-' + pickerId).setView([12.9716, 77.5946], 12);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
         maxZoom: 19
       }).addTo(map);
       map.on('click', (event) => {
@@ -121,9 +120,8 @@ function ReportsMap({ reports }) {
       const container = document.getElementById('pawfinder-reports-map');
       if (!container) return;
       map = L.map(container).setView([12.9716, 77.5946], 11);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
         maxZoom: 19
       }).addTo(map);
       const locatedReports = reports.filter((report) =>
