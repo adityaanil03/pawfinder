@@ -141,6 +141,89 @@ app.post("/reports", authMiddleware, async (req, res) => {
     }
 });
 
+
+function getTextTokens(value) {
+    return String(value || "").toLowerCase().split(/[^a-z0-9]+/).filter(word => word.length > 2);
+}
+
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+    const toRad = value => value * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+app.get("/reports/:id/matches", async (req, res) => {
+    try {
+        const report = await Report.findById(req.params.id);
+        if (!report) return res.status(404).json({ message: "Report not found" });
+
+        const oppositeStatus = report.status === "Lost" ? "Found" : "Lost";
+        const candidates = await Report.find({
+            status: oppositeStatus,
+            _id: { $ne: report._id }
+        }).populate("owner", "name");
+
+        const sourceTokens = new Set([
+            ...getTextTokens(report.petType),
+            ...getTextTokens(report.pet),
+            ...getTextTokens(report.description)
+        ]);
+
+        const matches = candidates.map(candidate => {
+            let score = 0;
+            const reasons = [];
+            const candidateType = String(candidate.petType || candidate.pet || "").toLowerCase();
+            const sourceType = String(report.petType || report.pet || "").toLowerCase();
+
+            if (sourceType && candidateType && sourceType === candidateType) {
+                score += 35;
+                reasons.push("Same pet type");
+            }
+
+            const candidateTokens = getTextTokens(
+                String(candidate.petType || "") + " " + String(candidate.pet || "") + " " + String(candidate.description || "")
+            );
+            const shared = [...new Set(candidateTokens)].filter(token => sourceTokens.has(token));
+            if (shared.length) {
+                score += Math.min(25, shared.length * 8);
+                reasons.push("Similar description");
+            }
+
+            const sourceLocation = String(report.location || "").toLowerCase();
+            const candidateLocation = String(candidate.location || "").toLowerCase();
+            if (sourceLocation && candidateLocation &&
+                (sourceLocation.includes(candidateLocation) || candidateLocation.includes(sourceLocation))) {
+                score += 20;
+                reasons.push("Similar location");
+            }
+
+            let distanceKm = null;
+            if ([report.latitude, report.longitude, candidate.latitude, candidate.longitude].every(Number.isFinite)) {
+                distanceKm = getDistanceKm(report.latitude, report.longitude, candidate.latitude, candidate.longitude);
+                if (distanceKm <= 5) {
+                    score += 25;
+                    reasons.push("Within 5 km");
+                } else if (distanceKm <= 20) {
+                    score += 15;
+                    reasons.push("Within 20 km");
+                }
+            }
+
+            return { report: candidate, score: Math.min(score, 100), reasons, distanceKm };
+        }).filter(match => match.score >= 20)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 10);
+
+        res.json({ matches });
+    } catch (error) {
+        console.error("Pet matching error:", error);
+        res.status(500).json({ message: "Failed to find possible matches" });
+    }
+});
+
 // Retrieve pet reports
 app.get("/reports", async (req, res) => {
     try {
