@@ -161,6 +161,8 @@ function App() {
   const [lostCoords, setLostCoords] = useState(null);
   const [foundCoords, setFoundCoords] = useState(null);
   const [adoptions, setAdoptions] = useState([]);
+  const [matchResults, setMatchResults] = useState({});
+  const [matchingReportId, setMatchingReportId] = useState(null);
 
   useEffect(() => {
     const loadReports = async () => {
@@ -175,6 +177,21 @@ function App() {
     loadReports();
     fetch(`${API_URL}/adoptions`).then(r => r.ok ? r.json() : []).then(setAdoptions).catch(console.error);
   }, []);
+
+
+  const findPetMatches = async (reportId) => {
+    setMatchingReportId(reportId);
+    try {
+      const response = await fetch(`${API_URL}/reports/${reportId}/matches`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Could not find matches");
+      setMatchResults(previous => ({ ...previous, [reportId]: result.matches || [] }));
+    } catch (error) {
+      alert(error.message || "Could not find possible matches");
+    } finally {
+      setMatchingReportId(null);
+    }
+  };
 
   const handleSubmit = async (event, status) => {
     event.preventDefault();
@@ -377,6 +394,24 @@ function App() {
             <section id="reports"><h2>🐾 Lost and Found Reports</h2>{reports.length === 0 ? <p>No pet reports yet.</p> : reports.map(report => (
               <div className="report-card" key={report._id || report.id}><h3>{report.status} Pet</h3><p><b>Name/Type:</b> {report.pet}</p>{report.petType && <p><b>Pet Type:</b> {report.petType}</p>}
                 <p><b>Location:</b> {report.location}</p><p><b>Contact:</b> {report.contact}</p><p><b>Description:</b> {report.description}</p>
+                <button type="button" onClick={() => findPetMatches(report._id)} disabled={matchingReportId === report._id}>
+                  {matchingReportId === report._id ? "Finding matches..." : "Find Possible Matches"}
+                </button>
+                {matchResults[report._id] && (
+                  <div className="match-results">
+                    <h4>Possible {report.status === "Lost" ? "Found" : "Lost"} Pet Matches</h4>
+                    {matchResults[report._id].length === 0 ? <p>No likely matches found yet.</p> : matchResults[report._id].map(match => (
+                      <div key={match.report._id} className="match-item">
+                        <p><b>{match.report.status}:</b> {match.report.pet} ({match.report.petType || "Pet"})</p>
+                        <p><b>Match score:</b> {match.score}%</p>
+                        <p><b>Location:</b> {match.report.location}</p>
+                        {match.distanceKm !== null && <p><b>Distance:</b> {match.distanceKm.toFixed(1)} km</p>}
+                        <p><b>Why it matched:</b> {match.reasons.join(", ")}</p>
+                        {match.report.image && <img src={match.report.image} alt={match.report.pet} style={{maxWidth:"100%",width:180,borderRadius:8}} />}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {report.image && <img src={report.image} alt={`Photo of ${report.pet}`} style={{maxWidth:"100%",width:320,borderRadius:10,objectFit:"cover"}} />}{report.owner?.name && <p><b>Reported by:</b> {report.owner.name}</p>}
               </div>))}
             </section>
